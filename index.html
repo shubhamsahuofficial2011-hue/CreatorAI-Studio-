@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CreatorAI Studio</title>
+  <link rel="icon" type="image/png" href="./file_0000000091508211aaac241fa179b49c.png" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: #0b0f17; color: #f3f4f6; min-height: 100vh; padding: 20px; }
+    .container { max-width: 820px; margin: 0 auto; background: #131a26; border: 1px solid #243044; border-radius: 14px; padding: 22px; }
+    .header { display: flex; align-items: center; gap: 14px; margin-bottom: 18px; border-bottom: 1px solid #1e293b; padding-bottom: 14px; }
+    .header img { width: 48px; height: 48px; border-radius: 12px; object-fit: cover; background: #1f2937; }
+    h1 { font-size: 1.3rem; }
+    .sub { font-size: 0.85rem; color: #94a3b8; margin-top: 2px; }
+    p { color: #cbd5e1; font-size: 0.94rem; line-height: 1.55; margin-bottom: 14px; }
+    .grid { display: grid; gap: 12px; margin: 16px 0; }
+    label { display: block; font-size: 0.84rem; color: #94a3b8; margin-bottom: 5px; }
+    input { width: 100%; padding: 10px 12px; border-radius: 8px; border: 1px solid #334155; background: #0f172a; color: #f8fafc; font-size: 0.92rem; }
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+    .btn { display: inline-block; padding: 10px 16px; border-radius: 8px; text-decoration: none; font-weight: 600; font-size: 0.9rem; border: none; cursor: pointer; }
+    .btn-primary { background: #2563eb; color: #ffffff; }
+    .btn-secondary { background: #1e293b; color: #e2e8f0; border: 1px solid #334155; }
+    .status { margin-top: 16px; padding: 12px; border-radius: 8px; background: #0f172a; border: 1px solid #1e293b; font-size: 0.88rem; color: #93c5fd; word-break: break-word; }
+  </style>
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <img src="./file_0000000091508211aaac241fa179b49c.png" alt="CreatorAI Studio Logo" />
+      <div>
+        <h1>CreatorAI Studio</h1>
+        <div class="sub">YouTube Studio Management &amp; OAuth Ready</div>
+      </div>
+    </div>
+
+    <p>
+      Live URL: <strong>https://shubhamsahuofficial2011-hue.github.io/CreatorAI-Studio-/</strong>
+    </p>
+
+    <div class="grid">
+      <div>
+        <label for="clientIdInput">Google OAuth Web Client ID (Project: My Project 83516)</label>
+        <input id="clientIdInput" type="text" placeholder="Paste your Google OAuth Web Client ID here..." />
+      </div>
+      <div>
+        <label for="ytApiKeyInput">YouTube Data API v3 Key (Free Tier)</label>
+        <input id="ytApiKeyInput" type="password" placeholder="Paste YouTube Data API v3 Key..." />
+      </div>
+      <div>
+        <label for="geminiKeyInput">Gemini API Key (Free Tier)</label>
+        <input id="geminiKeyInput" type="password" placeholder="Paste Gemini API Key..." />
+      </div>
+    </div>
+
+    <div class="actions">
+      <button type="button" class="btn btn-secondary" onclick="saveSettings()">Save Settings</button>
+      <button type="button" class="btn btn-primary" onclick="handleOAuthClick()">Sign In with Google OAuth</button>
+      <button type="button" class="btn btn-secondary" onclick="syncChannelNow()">Sync Channel Now</button>
+      <a class="btn btn-secondary" href="https://shubhamsahuofficial2011-hue.github.io/CreatorAI-Studio-/" target="_blank" rel="noopener noreferrer">Open in Browser</a>
+    </div>
+
+    <div id="statusBox" class="status">Ready. Save your My Project 83516 Client ID and API keys to start.</div>
+  </div>
+
+  <script>
+    const LIVE_APP_URL = "https://shubhamsahuofficial2011-hue.github.io/CreatorAI-Studio-/";
+    let accessToken = "";
+
+    function setStatus(msg) {
+      document.getElementById("statusBox").textContent = msg;
+    }
+
+    function loadSettings() {
+      document.getElementById("clientIdInput").value = localStorage.getItem("cai_client_id") || "";
+      document.getElementById("ytApiKeyInput").value = localStorage.getItem("cai_yt_key") || "";
+      document.getElementById("geminiKeyInput").value = localStorage.getItem("cai_gemini_key") || "";
+    }
+
+    function saveSettings() {
+      localStorage.setItem("cai_client_id", document.getElementById("clientIdInput").value.trim());
+      localStorage.setItem("cai_yt_key", document.getElementById("ytApiKeyInput").value.trim());
+      localStorage.setItem("cai_gemini_key", document.getElementById("geminiKeyInput").value.trim());
+      setStatus("Settings saved locally.");
+    }
+
+    function isAndroidWebView() {
+      const ua = navigator.userAgent || "";
+      return /Android/i.test(ua) && /wv\)/i.test(ua);
+    }
+
+    function handleOAuthClick() {
+      saveSettings();
+      const clientId = document.getElementById("clientIdInput").value.trim();
+      if (!clientId) {
+        setStatus("Please enter your Google OAuth Web Client ID first.");
+        return;
+      }
+
+      if (isAndroidWebView()) {
+        setStatus("Android WebView detected. Opening live URL in external browser to avoid OAuth loop...");
+        window.open(LIVE_APP_URL, "_system") || (window.location.href = LIVE_APP_URL);
+        return;
+      }
+
+      if (!window.google || !google.accounts || !google.accounts.oauth2) {
+        setStatus("Google Identity Services library is still loading. Try again in 2 seconds.");
+        return;
+      }
+
+      const tokenClient = google.accounts.oauth2.initTokenClient({
+        client_id: clientId,
+        scope: "https://www.googleapis.com/auth/youtube.readonly https://www.googleapis.com/auth/yt-analytics.readonly",
+        callback: (resp) => {
+          if (resp && resp.access_token) {
+            accessToken = resp.access_token;
+            setStatus("Signed in with Google OAuth! Click 'Sync Channel Now' to fetch channel data.");
+          } else {
+            setStatus("OAuth sign-in did not return a token: " + JSON.stringify(resp));
+          }
+        }
+      });
+
+      tokenClient.requestAccessToken({ prompt: "consent" });
+    }
+
+    async function syncChannelNow() {
+      if (!accessToken) {
+        setStatus("Please complete 'Sign In with Google OAuth' first.");
+        return;
+      }
+      setStatus("Syncing channel data...");
+      try {
+        const res = await fetch("https://www.googleapis.com/youtube/v3/channels?part=snippet,statistics&mine=true", {
+          headers: { Authorization: "Bearer " + accessToken }
+        });
+        const data = await res.json();
+        if (data.items && data.items.length > 0) {
+          const ch = data.items[0];
+          setStatus("Synced: " + ch.snippet.title + " | Subscribers: " + (ch.statistics.subscriberCount || "Hidden"));
+        } else {
+          setStatus("No channel returned: " + JSON.stringify(data));
+        }
+      } catch (err) {
+        setStatus("Sync error: " + err.message);
+      }
+    }
+
+    window.addEventListener("DOMContentLoaded", loadSettings);
+  </script>
+</body>
+      </html>
+          
