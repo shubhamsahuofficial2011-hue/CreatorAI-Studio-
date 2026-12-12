@@ -28,9 +28,16 @@ jobs:
           if [ ! -f "package.json" ]; then
             npm init -y
           fi
-          npm install @capacitor/core @capacitor/cli @capacitor/android @capacitor/browser
+          npm install @capacitor/core @capacitor/cli @capacitor/android @capacitor/browser @capacitor/assets
           if [ ! -d "android" ]; then
             npx cap add android
+          fi
+          LOGO=$(ls *.png 2>/dev/null | head -n 1)
+          if [ -n "$LOGO" ]; then
+            mkdir -p assets
+            cp "$LOGO" assets/icon-only.png
+            cp "$LOGO" assets/icon-foreground.png
+            npx @capacitor/assets generate --android
           fi
           npx cap sync android
 
