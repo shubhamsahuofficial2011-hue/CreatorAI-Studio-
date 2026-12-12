@@ -1,0 +1,18 @@
+{
+  "appId": "com.shubhamsahu.creatoraistudio",
+  "appName": "CreatorAI Studio",
+  "webDir": "www",
+  "server": {
+    "url": "https://shubhamsahuofficial2011-hue.github.io/CreatorAI-Studio-/",
+    "cleartext": false,
+    "allowNavigation": [
+      "shubhamsahuofficial2011-hue.github.io",
+      "accounts.google.com",
+      "*.google.com",
+      "*.googleapis.com"
+    ]
+  },
+  "android": {
+    "allowMixedContent": true
+  }
+}
