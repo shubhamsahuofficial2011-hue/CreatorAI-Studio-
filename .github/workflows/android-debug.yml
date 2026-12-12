@@ -36,6 +36,7 @@ jobs:
 
       - name: Build Debug APK
         run: |
+          echo "configurations.all { resolutionStrategy { force 'androidx.browser:browser:1.8.0' } }" >> android/app/build.gradle
           cd android
           chmod +x gradlew
           ./gradlew assembleDebug
