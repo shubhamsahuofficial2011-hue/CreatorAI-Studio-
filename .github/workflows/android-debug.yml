@@ -37,6 +37,7 @@ jobs:
             mkdir -p assets
             cp "$LOGO" assets/icon-only.png
             cp "$LOGO" assets/icon-foreground.png
+            cp "$LOGO" assets/icon-background.png
             npx @capacitor/assets generate --android
           fi
           npx cap sync android
